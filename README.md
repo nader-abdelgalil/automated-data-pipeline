@@ -1,93 +1,123 @@
-# Automated Operations & Data Pipeline (v1.0)
+# Automated Data Pipeline (v1.0)
 
 ## Overview
-This repository contains a high-performance, automated ETL (Extract, Transform, Load) pipeline engineered for Google Workspace. Operating as a state-driven architecture, the system is controlled by the **Operations Automation Engine (v1.0)**, a Google Apps Script backend designed to ingest high-frequency operational data, validate inputs, debounce state fluctuations, and route audited metrics to a daily archive. The framework eliminates 100% of manual data maintenance, saves up to 30 hours of manual labor monthly per employee, and features concurrent execution locking, automated HTML executive reporting (with dynamic scale-to-attachment routing), and secure monthly and quarterly archiving sealed with cryptographic integrity verification.
+This repository contains a high-performance, automated ETL (Extract, Transform, Load) pipeline engineered for Google Workspace. Operating as a state-driven architecture, the system is controlled by the **Operations Automation Engine (v1.0)**, a Google Apps Script backend designed to ingest high-frequency operational data, validate inputs, debounce state fluctuations, and route audited metrics to a daily archive. The framework eliminates 100% of manual data maintenance, saves up to 30 hours of manual labor monthly per employee, and features concurrent execution locking, automated HTML executive reporting (with dynamic scale-to-attachment routing), and secure monthly and quarterly archiving with digital signature 'SHA-256'.
+
+---
+
+## 📁 Directory Structure
+
+```text
+automated-data-pipeline/
+├── data/
+│   ├── tier1_operations_registry/
+│   │   ├── HC.csv
+│   │   ├── LOB_AAA.csv
+│   │   ├── MTD_QA.csv
+│   │   ├── MTD_CSAT.csv
+│   │   ├── MTD_ETA.csv
+│   │   └── MTD_AHT.csv
+│   ├── tier2_performance_hub/
+│   │   ├── Ref_LOB_AAA.csv
+│   │   ├── Ref_QA.csv
+│   │   ├── Ref_CSAT.csv
+│   │   ├── Ref_ETA.csv
+│   │   ├── Ref_AHT.csv
+│   │   ├── Data_Hub.csv
+│   │   └── Leaderboard.csv
+│   └── tier3_operations_staging/
+│       ├── Live_Data.csv
+│       ├── Error_Log.csv
+│       │── Stability_Buffer.csv
+│       ├── Metrics_Cache.csv
+│       ├── Daily_Snapshot.csv
+│       └── Audit_Trail.csv
+├── .clasp.json.sample
+├── .gitignore
+├── appsscript.json
+├── Code.js
+├── LICENSE
+└── README.md
+```
 
 ---
 
 ## 🏗️ System Architecture & Data Flow
-The architecture is split into a three-tier spreadsheet system coordinated via a hybrid framework of advanced native formulas and a dedicated backend script engine to enforce strict separation of concerns (SoC):
+The architecture is split into a three-tier spreadsheet system coordinated via a hybrid framework of advanced native formulas and a dedicated backend script engine to enforce strict separation of concerns (SoC).
 
+```text
 [External Systems / Manual Inputs]
                    │
                    ▼ (Manual & API Ingestion)
 ┌────────────────────────────────────────┐
-│ 1. Operations Ingress & Registry       │   <-- Tier 1: Target Thresholds, 
+│ 1. Operations Registry                 │   <-- Tier 1: Target Thresholds, 
 └──────────────────┬─────────────────────┘       Calculations, & Static Configurations
                    │
                    ▼ (Static Configuration Flow)
 ┌────────────────────────────────────────┐
-│ 2. Performance Hub & Leaderboard       │   <-- Tier 2: Links KPIs with HR IDs, 
+│ 2. Performance Hub                     │   <-- Tier 2: Links KPIs with HR IDs, 
 └──────────────────┬─────────────────────┘       Computes rankings, & Renders Leaderboard
                    │
                    ▼ (Aggregated Metrics Flow)
-┌────────────────────────────────────────┐
-│ 3. Operations Ingestion & Validation   │   <-- Tier 3: Staging & Buffer Layer
-└────────────────────────────────────────┘       Prepares clean dataset for the engine
-                   ▲
-                   │ (Automation, State Control, and Routing)
-┌────────────────────────────────────────┐
-│  ✦ Operations Automation Engine (v1.0) │   <-- Backend Script (Apps Script Container)
-└────────────────────────────────────────┘
+┌────────────────────────────────────────┐       ┌─────────────────────────────────────────┐
+│ 3. Operations Staging                  │◄─────►│ ✦ Operations Automation Engine (v1.0)   │
+└────────────────────────────────────────┘       └─────────────────────────────────────────┘
+  (Tier 3: Staging & Buffer Layer)                 (Lateral Automation & State Controller)
+  Prepares clean dataset for the engine            Executes Debouncing, Routing, & Archiving
+```
 
-### 1. Operations Ingress & Registry (Tier 1)
-*   **Purpose:** 
-    *   Contains the initial baseline metrics, operational target thresholds, and core config rules.
-*   **Capabilities:** 
-    *   Accommodates manual inputs from supervisors and is structurally optimized for direct synchronization with external HRIS or CRM platforms.
-*   **Logic:**
-    *   Serves as the static configuration layer of the pipeline, providing the mathematical boundaries for all performance evaluations.
+### Tier 1: Operations Registry
+* **Role:** Master Data Ingestion & Target Boundary Layer.
+* **Key Tabs:**
+  * `HC` - Master headcount roster (Single source of truth for HR IDs).
+  * `MTD_QA` / `MTD_CSAT` / `MTD_ETA` / `MTD_AHT` - Performance target tracking sheets executing `ARRAYFORMULA` and automated status evaluation (`Achieved` / `Not Achieved`).
+* **Schema Samples:** [`data/tier1_ingress_and_registry/`](./data/tier1_operations_registry/)
 
-### 2. Performance Hub & Leaderboard (Tier 2)
-*   **Purpose:** 
-    *   Serves as the real-time data aggregation hub.
-    *   Combines all active metric streams into a single source of analysis.
-*   **Capabilities:**
-    *   Dynamically maps key performance indicators (KPIs) directly to unique employee HR IDs.
-    *   Renders an interactive, real-time leaderboard using conditional formatting to classify and highlight performance tiers.
-*   **Logic:** 
-    *   Uses dynamic reference formulas to extract and centralize configuration boundaries from Tier 1.
-    *   Executes relational lookups to bind incoming operational performance inputs to HR master records.
-    *   Recalculates ranking hierarchies instantly using native array formulas without requiring manual calculation.
+---
 
-### 3. Operations Ingestion & Validation (Tier 3)
-*   **Purpose:** 
-    *   Acts as the staging, transactional logging, and automation execution layer of the pipeline.
-    *   Transforms stabilized data into operational reports and historical archives.
-*   **Capabilities:**
-    *   **Temporal Debouncing:** Buffers incoming data to isolate anomalies in `ErrorLogSheet` and verify stability inside `Stability_Buffer`.
-    *   **Validated Fluctuation Tracking:** Records every verified performance update per HR ID throughout the month inside `Metrics_Cache` to monitor active operational variance.
-    *   **Multi-Parameter Auditing:** Runs instant search queries via `Audit_Trail` to filter transaction history by HR ID or Name, ordered chronologically.
-    *   **State-at-Time Reporting:** Aggregates end-of-day performance states inside `Daily_Snapshot` to generate and dispatch the daily executive email report.
-*   **Logic:**
-    *   Moves stabilized records from `Live_Data` to `Metrics_Cache` once they exceed the stability time within `Stability_Buffer`.
-    *   Runs dynamic queries in `Audit_Trail` by sorting matching results hierarchically by HR ID and Timestamp.
-    *   Extracts the latest transaction state for each HR ID daily at 23:50, writing it to `Daily_Snapshot` for the HTML report trigger.
-    *   Dispatches inline HTML body if records are <= 50, or automatically attaches a formatted `.xls` file if records exceed 50 to prevent email clipping.
-    *   Executes automated maintenance routines: archives and clears `Metrics_Cache` monthly, and `Daily_Snapshot` quarterly, sealing each export with a SHA-256 cryptographic signature.
+### Tier 2: Performance Hub
+* **Role:** Central Data Mirroring, KPI Aggregation, & Weighted Ranking Engine.
+* **Key Tabs:**
+  * `Ref_LOB_AAA` to `Ref_AHT` - Data mirroring layer pulling dynamically from Tier 1 via `=IMPORTRANGE()`.
+  * `Data_Hub` - Central computation engine unifying metrics via `XLOOKUP`, computing weighted multi-parameter performance scores via `LET()` formulas, and ranking HR IDs with `RANK.EQ()`.
+  * `Leaderboard` - Dynamic display view filtering top performers per team lead using `REGEXMATCH` and conditional formatting.
+* **Schema Samples:** [`data/tier2_performance_hub/`](./data/tier2_performance_hub/)
+
+---
+
+### Tier 3: Operations Staging (Apps Script Engine Container)
+* **Role:** Transactional Staging, Temporal Debouncing, and Automation Execution.
+* **Key Tabs:**
+  * `Live_Data` - Active ingestion target for raw performance strings.
+  * `Stability_Buffer` - Holds concatenated KPI signals (`SignalValue`) with `SENT` / `PENDING` states to enforce temporal stability debouncing.
+  * `Error_Log` - Non-blocking exception quarantine layer.
+  * `Metrics_Cache` - Active state storage for verified transactional updates.
+  * `Daily_Snapshot` - Committal layer for daily end-of-day HTML report dispatches.
+  * `Audit_Trail` - Chronological search engine filtered by HR ID and Timestamp.
+* **Schema Samples:** [`data/tier3_operations_ingestion/`](./data/tier3_operations_staging/)
 
 ---
 
 ## ⚙️ Key Features of Operations Automation Engine (v1.0)
 
 ### 1. Concurrency Control & State Debouncing
-*   Utilizes the `LockService` API with a strict 60,000ms wait threshold to block concurrent execution collisions during overlapping cloud updates.
+*   Utilizes the `LockService` API via strict script-level isolation `getScriptLock()` with a 60,000ms wait threshold to block concurrent execution collisions during overlapping cloud updates.
 *   Monitors specific data changes selectively under designated column indexes (`WATCHED_INDEXES = [0, 8, 12, 18, 22]`) to eliminate execution overhead.
 *   Evaluates the elapsed idle time of buffered records against the programmatic threshold (`STABILITY_TIME_MS = 10 * 60 * 1000`), executing the database commit routine only when the record's delta since the last modification exceeds this limit.
 
 ### 2. Guardrails & Validation Logic
 *   Enforces strict structural integrity checks; if the source grid dimensions fall below minimum parameters (`MIN_ROWS = 2` and `MIN_COLS = 26`), execution is gracefully terminated immediately to prevent partial data ingestion.
 *   Flags non-compliant row records with specific error codes (such as `INVALID_HRID` or `INVALID_DATA`) and isolates them without halting the main execution pipeline.
-*   Diverts flagged anomalies directly into `ErrorLogSheet` alongside execution timestamps and diagnostic failure logs, ensuring the engine successfully processes all remaining valid data blocks.
+*   Diverts flagged anomalies directly into `Error_Log` alongside execution timestamps and diagnostic failure logs, ensuring the engine successfully processes all remaining valid data blocks.
 
 ### 3. Dynamic Executive Reporting & Routing
 *   Aggregates operational averages daily to dispatch a clean, styled HTML report directly to stakeholders.
 *   Bypasses inline HTML rendering if snapshot volume exceeds 50 rows to prevent email interface clipping.
-*   Converts the compiled dataset into a standardized HTML-based Excel MIME stream (`.xls`) when limits are exceeded; this preserves CSS and conditional formatting for seamless viewing.
+*   Converts the compiled dataset into a styled HTML-based Excel stream (`.xls`) when limits are exceeded; this circumvents cloud-based email client CSS stripping while preserving conditional formatting for seamless viewing.
 
-### 4. Tamper-Proof Archiving & Cryptographic Signing
+### 4. Tamper-Proof Archiving & Cryptographic Signing
 *   Executes automated monthly and quarterly lifecycle maintenance, exporting active data ranges as secure CSV blobs using OAuth tokens via `UrlFetchApp`, then clearing the source sheets to reset operational capacity.
-*   Generates a `SHA-256` cryptographic signature for each archived payload to establish an immutable verification baseline.
+*   Generates a `SHA-256` signature for each archived payload to establish an immutable verification baseline.
 *   Dispatches an automated email containing the Archive Manifest (file name, row counts, scope, and checksum) to serve as verified historical data.
 
 ---
@@ -122,6 +152,8 @@ const EMAIL_CONFIG = {
 };
 ```
 
+> ⚠️ **Structural Dependency Note:** The validation logic `MIN_COLS` and execution listeners `WATCHED_INDEXES` are bound directly to the column layout of the source sheets. Any planned structural alterations—such as inserting, deleting, or reordering columns—must be mirrored by updating these software constants to prevent automated execution shutdown.
+
 ---
 
 ### 🚀 Execution & Trigger Deployments
@@ -146,4 +178,11 @@ The current architecture is optimized for standard enterprise workflows, utilizi
 *   **Deploy Dynamic Control Flags:** Develop a lightweight web UI or spreadsheet admin panel to toggle system runtime controls dynamically without opening the Google Apps Script editor.
 
 ---
-**System Owner:** Nader Abdelgalil
+
+## 📄 License
+
+Distributed under the MIT License. See [`LICENSE`](./LICENSE) for more information.
+
+---
+
+> **System Owner:** Nader Abdelgalil
