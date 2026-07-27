@@ -17,7 +17,7 @@ const SYSTEM_CONTROLS = {
 const DATA_SHEET        = "Live_Data";            // Source sheet containing real-time operational entries
 const BUFFER_SHEET      = "Stability_Buffer";     // Temporary storage sheet to verify record stability before migration
 const CACHE_SHEET       = "Metrics_Cache";        // Destination sheet for verified data
-const ERROR_SHEET       = "ErrorLogSheet";        // Log sheet capturing corrupted or invalid data entries
+const ERROR_SHEET       = "Error_Log";            // Log sheet capturing corrupted or invalid data entries
 const SNAPSHOT_SHEET    = "Daily_Snapshot";       // Destination sheet for daily deduplicated records
 
 // --- Sheet Dimension Constraints ---
