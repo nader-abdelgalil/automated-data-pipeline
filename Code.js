@@ -27,14 +27,14 @@ const BUFFER_COLS       = 4;      // Total columns allocated for the Stability_B
 const START_ROW         = 3;      // Data region starting row (excluding headers)
 
 // --- Data Stability Validation ---
-const WATCHED_INDEXES   = [0, 8, 12, 18, 22];     // Monitored columns for stability checking and signature generation
+const WATCHED_INDEXES   = [0, 8, 12, 18, 22];     // Monitored columns for stability checking and Signal Value generation
 const STABILITY_TIME_MS = 10 * 60 * 1000;         // Time threshold (in milliseconds) required before moving buffered data to Metrics_Cache
 
 // --- Stability Buffer Column Schema ---
 const BUF_COL = { 
     TIME: 0,    // Timestamp
     ID: 1,      // Unique Identifier
-    SIG: 2,     // Signature
+    SIG: 2,     // Signal Value
     STATUS: 3   // Execution status
 };
 
@@ -247,12 +247,12 @@ function updateDataCache() {
     }
 
     if (bufferLastRow === 0) { 
-        bufferSheet.getRange(1, 1, 1, BUFFER_COLS).setValues([["Timestamp", "Identifier", "Signature", "Status"]]);
+        bufferSheet.getRange(1, 1, 1, BUFFER_COLS).setValues([["Timestamp", "Identifier", "SignalValue", "Status"]]);
         bufferLastRow = 1; 
     }
 
     if (errorLastRow === 0) {
-        errorSheet.getRange(1, 1, 2, lastCol + 2).setValues([["", ...sourceHeaders[0], ""], ["Timestamp", ...sourceHeaders[1], "Reason"]]);
+        errorSheet.getRange(1, 1, 2, lastCol + 2).setValues([["", ...sourceHeaders[0], ""], ["Timestamp", ...sourceHeaders[1], "Logs"]]);
         errorLastRow = 2; 
     }
 
@@ -306,7 +306,7 @@ function updateDataCache() {
             return;
         }
         
-        // Compute data signature and check stability duration (Debounce logic)
+        // Compute data Signal Value and check stability duration (Debounce logic)
         const watchedValues = WATCHED_INDEXES.map(idx => String(rawRow[idx]).trim());
         const currentSig = watchedValues.join("|");
         
