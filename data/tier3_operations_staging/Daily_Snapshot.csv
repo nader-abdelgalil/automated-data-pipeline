@@ -1,4 +1,4 @@
-Timestamp,"HR ID",Name,Email,SF,TL,SPV,QA,,,,CSAT,,,,ETA,,,,,,AHT,,,,,Ranking
+Timestamp,"HR ID",Name,Email,SF,TL,SPV,QA,,,,CSAT,,,,ETA,,,,,,AHT,,,,,Ranking
 ,,,,,,,Total Audits,Passed Audits,QA Score,Status,Total Surveys,Positive Surveys,CSAT Score,Status,Total Tickets,On-Time Tickets,Exceed Tickets,Close To Achieve,ETA Score,Status,Total Tickets,THT,AHT Duration,Status,Efficiency,
 2026-07-15 23:44:19,1,Test_User_001,user001@primary.com,user001_SF@secondary.net,Leader_1,Super_1,52,49,94.20%,Achieved,195,165,84.60%,Not Achieved,942,870,72,Achieved,92.40%,Achieved,942,22:45:42,0:04:30,Not Achieved,99.80%,12
 2026-07-15 23:44:19,3,Test_User_003,user003@primary.com,user003_SF@secondary.net,Leader_3,Super_3,41,37,90.20%,Achieved,157,128,81.50%,Not Achieved,791,730,61,Achieved,92.30%,Achieved,791,11:22:03,0:04:30,Not Achieved,99.90%,53
